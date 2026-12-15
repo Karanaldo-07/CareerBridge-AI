@@ -1,0 +1,46 @@
+# Local settings and keys
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python and testing
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# UI builds
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Private inputs, local storage and downloads
+uploads/
+resumes/
+private/
+data/raw/
+data/private/
+data/evaluation.json
+careerbridge-labels*.json
+CareerBridge-Source*.zip
+models/
+.cache/
+*.db
+*.sqlite*
+*.log
+*.pdf
+*.docx
+
+# Editors and Windows
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
