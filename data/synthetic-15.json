@@ -1,0 +1,62 @@
+[
+  {
+    "id": "P01",
+    "text": "During a campus internship, I built a Java service to reconcile library loans. I wrote SQL queries against Postgres and tracked changes in Git. Docker is on my learning list."
+  },
+  {
+    "id": "P02",
+    "text": "I cleaned missing readings from weather stations in Python using pandas and NumPy. I compared regression models with sklearn and presented error patterns in Excel."
+  },
+  {
+    "id": "P03",
+    "text": "I developed mobile-friendly pages for a public library website with HTML, CSS and JS. I used Git for revisions and tested keyboard navigation in several browsers."
+  },
+  {
+    "id": "P04",
+    "text": "I automated monthly sales reports using SQL and PowerBI. I used Microsoft Excel to check unusual totals and worked with analysts to explain trends in the data."
+  },
+  {
+    "id": "P05",
+    "text": "I designed a booking system with Django and Python, wrote queries in SQL and stored reservations in MySQL. I also built the booking form in HTML and CSS."
+  },
+  {
+    "id": "P06",
+    "text": "I maintained a Linux batch application that processes invoices. I used C++ and SQLite, tracked corrections in Git and packaged releases with Docker."
+  },
+  {
+    "id": "P07",
+    "text": "I developed interactive charts for a website using React.js and TypeScript. I styled the interface with CSS and shared the code on GitHub. I haven't used Angular."
+  },
+  {
+    "id": "P08",
+    "text": "I trained a model to identify crop diseases from images with Python and PyTorch. I transformed arrays in NumPy and used Git to version the experiments."
+  },
+  {
+    "id": "P09",
+    "text": "My internship involved building a NodeJS service for a student marketplace. I used JavaScript and MongoDB to implement product searches and added automated tests. I deployed it with Docker."
+  },
+  {
+    "id": "P10",
+    "text": "I built an interactive website for ticket sales. Skills: HTML, CSS, TS, Angular. I used Git for team reviews. The next intern will add a React prototype."
+  },
+  {
+    "id": "P11",
+    "text": "I analyzed bus delays with Python and pandas. I used Structured Query Language to join route records and built a dashboard in Power BI. I did not train predictive models."
+  },
+  {
+    "id": "P12",
+    "text": "I built a small inventory application with C Sharp, wrote SQL queries for MySQL and managed releases with Git. My certification course covered Java but I have never used it."
+  },
+  {
+    "id": "P13",
+    "text": "I developed a portfolio website using VueJS, HTML, CSS and JavaScript. I connected it to an existing API. The server team maintained the Python code."
+  },
+  {
+    "id": "P14",
+    "text": "I studied customer churn and built a classifier in Python with scikit-learn. I used pandas to prepare the data and Flask to expose predictions through a service. I packaged it in Docker."
+  },
+  {
+    "id": "P15",
+    "text": "I built a search application using Python and FastAPI. I used PostgreSQL for storage and developed the browser interface in React and JS. I tracked changes with Git."
+  }
+]

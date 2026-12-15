@@ -1,0 +1,124 @@
+{
+  "15-1252.00": [
+    {
+      "skill": "Python",
+      "alternatives": ["Java"],
+      "weight": 2,
+      "rationale": "Develop applications using Python or Java."
+    },
+    {
+      "skill": "SQL",
+      "weight": 2,
+      "rationale": "Query data using SQL."
+    },
+    {
+      "skill": "Git",
+      "weight": 2,
+      "rationale": "Use Git for version control."
+    },
+    {
+      "skill": "Linux",
+      "weight": 1,
+      "rationale": "Work in Linux server environments."
+    },
+    {
+      "skill": "Docker",
+      "weight": 1,
+      "rationale": "Use Docker for consistent deployments."
+    },
+    {
+      "skill": "PostgreSQL",
+      "alternatives": ["MySQL"],
+      "weight": 1,
+      "rationale": "Gain practical database experience with PostgreSQL or MySQL."
+    }
+  ],
+  "15-2051.00": [
+    {
+      "skill": "Python",
+      "weight": 2,
+      "rationale": "Write programs in Python."
+    },
+    {
+      "skill": "SQL",
+      "weight": 2,
+      "rationale": "Query data using SQL."
+    },
+    {
+      "skill": "pandas",
+      "weight": 2,
+      "rationale": "Clean data using pandas."
+    },
+    {
+      "skill": "NumPy",
+      "weight": 2,
+      "rationale": "Perform numerical computations with NumPy."
+    },
+    {
+      "skill": "scikit-learn",
+      "weight": 2,
+      "rationale": "Build machine learning models with scikit-learn."
+    },
+    {
+      "skill": "Git",
+      "weight": 1,
+      "rationale": "Use Git for version control."
+    },
+    {
+      "skill": "Power BI",
+      "alternatives": ["Excel"],
+      "weight": 1,
+      "rationale": "Prepare reports using Power BI or Excel."
+    },
+    {
+      "skill": "TensorFlow",
+      "alternatives": ["PyTorch"],
+      "weight": 1,
+      "rationale": "Use TensorFlow or PyTorch for deep learning, an optional skill for fresh graduates."
+    }
+  ],
+  "15-1254.00": [
+    {
+      "skill": "HTML",
+      "weight": 2,
+      "rationale": "Structure web pages with HTML."
+    },
+    {
+      "skill": "CSS",
+      "weight": 2,
+      "rationale": "Style web pages with CSS."
+    },
+    {
+      "skill": "JavaScript",
+      "weight": 2,
+      "rationale": "Add interactivity with JavaScript."
+    },
+    {
+      "skill": "Git",
+      "weight": 2,
+      "rationale": "Use Git for version control."
+    },
+    {
+      "skill": "React",
+      "alternatives": ["Angular", "Vue.js"],
+      "weight": 1,
+      "rationale": "Build user interfaces with React, Angular or Vue.js."
+    },
+    {
+      "skill": "TypeScript",
+      "weight": 1,
+      "rationale": "Use TypeScript for type safety."
+    },
+    {
+      "skill": "Node.js",
+      "alternatives": ["Django"],
+      "weight": 1,
+      "rationale": "Implement backend logic with Node.js or Django."
+    },
+    {
+      "skill": "SQL",
+      "weight": 1,
+      "rationale": "Query data using SQL."
+    }
+  ]
+}

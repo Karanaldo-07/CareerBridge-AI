@@ -1,0 +1,29 @@
+{
+  "samples": 15,
+  "top1": {
+    "skill_coverage": {
+      "hits": 12,
+      "count": 13
+    },
+    "text_similarity": {
+      "hits": 9,
+      "count": 13
+    },
+    "compatibility": {
+      "hits": 12,
+      "count": 13
+    }
+  },
+  "correct": 64,
+  "predicted": 72,
+  "gold": 66,
+  "precision": 0.8888888888888888,
+  "recall": 0.9696969696969697,
+  "f1": 0.927536231884058,
+  "median_ms": 1.55810000069323,
+  "mean_ms": 2.3038933332524416,
+  "cpu": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel",
+  "version": "Python 3.10.1 \u00b7 scikit-learn 1.7.2 \u00b7 O*NET 31.0 \u00b7 70/30",
+  "source": "Synthetic benchmark \u00b7 participant labels",
+  "profile_version": "6e65ad85f31f1f229aeb33d7eb978b46839b14f4fc8e6663b0df42c24cf42023"
+}

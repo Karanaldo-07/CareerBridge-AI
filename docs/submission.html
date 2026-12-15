@@ -1,0 +1,83 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>CareerBridge AI — Buildathon 2026</title>
+<style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 'Segoe UI',sans-serif;color:#193641}
+article{width:210mm;height:297mm;padding:16mm;position:relative;break-after:page}
+article:last-child{break-after:auto}header,footer{font-size:12px;letter-spacing:1.2px;font-weight:700;color:#047765;display:flex;justify-content:space-between;border-bottom:1px solid #afd5cd;padding-bottom:10px}
+footer{position:absolute;bottom:12mm;left:16mm;right:16mm;letter-spacing:0;border:none;border-top:1px solid #afd5cd;padding-top:10px}
+h1{font-size:49px;letter-spacing:-2px;margin:12px 0 0}h2{margin:23px 0 6px;font-size:22px;color:#006659;letter-spacing:-.6px}p{margin:6px 0 13px}
+.lead{font-size:21px;margin:0 0 20px}aside{background:#e3f6ee;padding:18px;border-radius:14px;margin:16px 0}
+img{width:100%;max-height:630px;object-fit:contain;object-position:top center}a{color:#00685e}
+.flow{display:flex;align-items:center;gap:12px;font-size:15px;text-align:center;margin:15px 0}
+.flow b{background:#e3f6ee;padding:14px 8px;flex:1;border-radius:12px}
+figure{margin:16px 0}figcaption{font-size:15px;margin-top:8px}
+article:nth-of-type(2){font-size:15px;line-height:1.43}
+</style><body>
+<article>
+<header>SVC AIML BUILDATHON 2026 <span>PROBLEM STATEMENT 01</span></header>
+<h1>CareerBridge AI</h1>
+<p class="lead">Which skill should I work on next?</p>
+<h2>01. Project Overview</h2>
+<p>CareerBridge AI helps students compare three technology careers and one vacancy on a Windows laptop. It shows which skills contribute to a match and which requirements still need evidence.</p>
+<h2>02. Problem Statement</h2>
+<p>AI-Powered Education &amp; Career Intelligence Platform. A graduate can have relevant experience yet miss one explicit job requirement. A resume may also omit skills the student already has. Treating both cases as failures leads to poor study decisions.</p>
+<h2>03. Proposed Solution</h2>
+<p>Review extracted facts, inspect role comparisons and simulate learning a skill. Select confirmed gaps for practice and enter a weekly time budget.</p>
+<aside><b>Study planning</b> · The planner prioritizes confirmed mandatory gaps, then considers potential points per hour. It splits practice across weeks within the student’s time budget.</aside>
+<h2>04. System Architecture</h2>
+<div class="flow"><b>React client<br>PDF or text</b>→<b>FastAPI<br>Draft parsing</b>→<b>Student<br>Review</b>→<b>Python<br>Analysis</b></div>
+<p>One local process serves the interface and a fixed role catalog. Eligibility reads reviewed facts. Simulation changes a separate copy. Session inputs stay in memory.</p>
+</article>
+<article>
+<h2>05. Technologies and Tools Used</h2>
+<p>Python 3.10, pypdf and Pydantic handle inputs. Scikit-learn computes text overlap on CPU. FastAPI and Uvicorn serve React and TypeScript built with Vite. Pytest and Playwright check behavior.</p>
+<h2>06. Implementation Methodology</h2>
+<p>The participant reviewed career groups, handled ambiguous TS mentions and implemented eligibility, weighted coverage, ranking, gap ordering and weekly scheduling. AI assistance covered scaffolds, parsing, hybrid comparison, simulation, the API, interface, tests, review and documentation.</p>
+<p>Mandatory checks retain every outcome. One confirmed failure makes the vacancy ineligible. Otherwise an unresolved requirement needs more information. With no confirmed rules the system makes no eligibility claim.</p>
+<h2>07. AI/ML Model Details</h2>
+<aside><b>Compatibility = 70 × skill coverage + 30 × text similarity</b><br>Core groups count twice as much as supporting groups. Alternatives share one weight. The coverage fraction measures matched weight over total weight.</aside>
+<p>TF-IDF uses a fixed vocabulary fitted on three occupation descriptions. Cosine similarity compares reviewed project or work text against a role or vacancy. Without both components a result stays unranked. The weights remain unvalidated. Scores do not predict hiring.</p>
+<h2>08. Dataset Information</h2>
+<p>Software Developers, Data Scientists and Web Developers contribute 768 software examples, of which 67 mapped to the vocabulary. The remaining 701 indicate limited coverage. US occupation data cannot establish local employer rules.</p>
+<p>Adapted from the <a href="https://www.onetcenter.org/database.html">O*NET® 31.0 Database</a> by USDOL/ETA under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. We selected occupations, joined examples and normalized labels. USDOL/ETA has not approved, endorsed or tested these modifications. O*NET® is a USDOL/ETA trademark.</p>
+<h2>09. API Integrations</h2>
+<p>Local POST routes parse documents, compare profiles and accept planning tasks. GET routes return the vocabulary and aggregate evaluation. Invalid inputs receive correction prompts. No external inference service is required.</p>
+</article>
+<article>
+<h2>10. Screenshots of the Application</h2>
+<p>The following walkthrough uses a synthetic web development resume and vacancy.</p>
+<figure><img src="screenshots/review.png"><figcaption>1 · The student confirms SQL is missing and marks it mandatory using the employer’s wording. JavaScript is a preference.</figcaption></figure>
+<aside>Removing a detected skill makes it unconfirmed. The separate missing-skills field records an explicit absence. Only confirmed gaps enter the study planner.</aside>
+</article>
+<article>
+<h2>Actual eligibility</h2>
+<figure><img src="screenshots/match.png"><figcaption>2 · The vacancy has two equally weighted skills. JavaScript earns half of the available skill points. SQL is a confirmed unmet requirement.</figcaption></figure>
+<aside>Occupation profiles supply comparisons. They carry no employer rules. A pasted vacancy adds only the requirements the student confirms.</aside>
+</article>
+<article>
+<h2>Hypothetical skill gain</h2>
+<figure><img src="screenshots/simulation.png"><figcaption>3 · Adding SQL earns another 35 points. The text contribution stays fixed. Reset restores the original score.</figcaption></figure>
+<aside>The simulation creates no credential. The original vacancy remains ineligible until the student changes their confirmed evidence.</aside>
+</article>
+<article>
+<h2>Roadmap inputs</h2>
+<figure><img src="screenshots/roadmap.png"><figcaption>4 · The student plans five hours to write and test a SQL query. With three hours available each week, the planner assigns three hours in week one and two in week two.</figcaption></figure>
+<aside>Within each priority tier, higher potential gain per hour comes first. Skill names break ties. A second task can use time left in the same week. Study estimates do not guarantee mastery.</aside>
+</article>
+<article>
+<h2>Results on 15 synthetic profiles</h2>
+<figure><img src="screenshots/evaluation.png" style="height:285px"><figcaption>5 · One timed ranking per profile on the local CPU. Median 1.56 ms and mean 2.30 ms, excluding parsing and index setup.</figcaption></figure>
+<p><b>Skill extraction</b> matched 64 of 66 participant labels across 72 predictions. Micro precision was 88.9%, recall 97.0% and F1 92.8%.</p>
+<p><b>First-choice agreement</b> was 12/13 (92.3%) for both hybrid and skill-only ranking and 9/13 (69.2%) for text alone. Ranking used reviewed skills and the original narrative. Any accepted role counted. Two profiles lacked usable text features and were excluded from all three comparisons.</p>
+<h2>11. Challenges Faced</h2>
+<p>The parser picked up some planned or negated skills. Some labels also omitted explicit mentions, including pandas. We retained the original labels. These small synthetic results cannot establish real-world accuracy or a hybrid advantage.</p>
+<p>All 195 Python tests passed on Windows with zero skips, including 13 planning cases. The browser test verified both weeks of the synthetic SQL plan. These checks establish software behavior only.</p>
+<h2>12. Future Enhancements</h2>
+<p>Test on consented, de-identified graduate resumes with independent reviewers. Measure how often the vocabulary misses relevant experience before expanding it.</p>
+</article>
+<script>
+document.querySelectorAll('article').forEach((page,i)=>{
+ if(i)page.insertAdjacentHTML('afterbegin','<header>CAREERBRIDGE AI <span>BUILDATHON 2026</span></header>')
+ page.insertAdjacentHTML('beforeend','<footer>15 DEC 2026 · CAREERBRIDGE AI<span>0'+(i+1)+' / 07</span></footer>')
+})
+</script></body></html>
