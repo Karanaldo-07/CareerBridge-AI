@@ -1,5 +1,7 @@
 import re
+from collections import deque
 from threading import BoundedSemaphore
+from time import monotonic
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
@@ -16,10 +18,24 @@ from .pdf_worker import read_pdf
 from .resume import MAX_BYTES, MAX_CHARS, ResumeError, parse_text
 from .skills import ALIASES
 
-app = FastAPI(title="CareerBridge AI", docs_url=None, redoc_url=None)
+app = FastAPI(title="CareerBridge AI", docs_url=None, openapi_url=None, redoc_url=None)
 _slots = BoundedSemaphore(4)
+# One loopback user per process. No addresses, tokens or profile data are retained.
+_recent: deque[float] = deque(maxlen=180)
+
+
+def allow_post(now):
+    while _recent and _recent[0] <= now - 60:
+        _recent.popleft()
+    if len(_recent) >= _recent.maxlen:
+        return False
+    _recent.append(now)
+    return True
+
+
 _local = re.compile(r"(?:127\.0\.0\.1|localhost|\[::1\])(?::[0-9]{1,5})?")
 _headers = {
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
     "Cache-Control": "no-store",
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
@@ -77,6 +93,8 @@ async def local_request(request, call_next):
         != "application/json"
     ):
         return error("Provide JSON.", 415)
+    if not allow_post(monotonic()):
+        return error("Request limit reached. Wait a minute and retry.", 429)
     if not _slots.acquire(blocking=False):
         return error("The local service is busy. Try again shortly.", 429)
     try:

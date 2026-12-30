@@ -1,0 +1,32 @@
+Data Analyst|Excel,Statistics,Data Visualization|Present sales trends to managers with Microsoft Excel, descriptive statistics and data visualisation. Currently learning Python.
+Data Scientists|Python,pandas,NumPy,scikit-learn,SQL|Analyze large data sets and predict customer churn using Python, NumPy, pandas and sklearn. Wrote SQL queries.
+Data Engineer|Airflow,Spark,ETL,SQL|Develop warehouse ETL processes in Airflow. Transform data using PySpark and SQL. No Kafka experience.
+Business Intelligence Analyst|Power BI,DAX,Power Query,Data Modeling|Create dashboards with PowerBI. Maintain DAX measures, data modelling and Power Query reports.
+Machine Learning Engineer|Machine Learning,Python,scikit-learn,Docker|Train and deploy machine learning models to predict delays. Skills: Python, scikit learn, Docker.
+AI Engineer|OpenCV,PyTorch,Deep Learning,Python|Research deep learning for image classification with PyTorch and OpenCV in Python. My team used Terraform.
+Generative AI Engineer|LLM,RAG,LangChain,Python|Compare LLM responses to retrieved passages. Built a retrieval-augmented generation service in Python with LangChain.
+Software Developers|Java,Git,SQL,Linux|Design and maintain applications on Linux with Java and SQL. Use Git. Interested in Docker.
+Full-Stack Developer|Node.js,SQL,React,TypeScript,REST API|Develop database web applications, connecting TypeScript and React interfaces to NodeJS REST APIs over SQL.
+Frontend Developer|HTML,CSS,JavaScript,React,Accessibility|Implement browser interfaces and accessibility checks. Skills: HTML, CSS, JS, ReactJS. No backend experience.
+Backend Developer|Java,Spring Boot,Redis,REST API,SQL|Build RESTful APIs for payment processing with Java, SpringBoot, SQL and Redis.
+Python Developer|Python,Flask,pytest,Git|Create and test computer programs in Python with Flask and pytest. Source control via Git.
+Cloud Engineer|AWS,IAM,Networking,Terraform|Design cloud networking and IAM policies for Amazon Web Services. Provision infrastructure via Terraform.
+DevOps Engineer|CI/CD,Jenkins,Docker,Kubernetes,Linux|Automate CI-CD for container deployments on Linux using Jenkins, Docker and K8s.
+Cybersecurity Analyst|SIEM,Splunk,Incident Response,Wireshark|Investigate security alerts with Splunk SIEM and Wireshark and coordinate incident response.
+Technical Support Engineer|Troubleshooting,ServiceNow,DNS,Active Directory|Resolve user problems by troubleshooting DNS and Active Directory. Record tickets in ServiceNow.
+Database Administrator|PostgreSQL,SQL,Backup and Recovery,Query Optimization|Administer Postgres databases and test backup and recovery. SQL query optimization.
+Business Analyst|BPMN,Requirements Analysis,User Stories,Jira|Analyze business processes. Document requirements elicitation with BPMN and user stories in Jira.
+QA Automation Engineer|Selenium,Java,TestNG,Postman|Develop software tests in Java using Selenium WebDriver, TestNG and Postman. Not familiar with Cypress.
+MLOps Engineer|MLflow,Model Monitoring,Kubernetes,Prometheus|Monitor prediction services using Prometheus and MLflow. Operate model monitoring on Kubernetes.
+Web Developers|Git,JavaScript,HTML,CSS|Develop and maintain websites using HTML, CSS and JS with Git. Plan to study React.
+Data Engineer|SQL,Python|Move event records from several systems to a single repository with Python and SQL.
+Frontend Developer|TypeScript,Vue.js|Make forms usable with a keyboard. Built reusable browser widgets in VueJS and TypeScript.
+Cybersecurity Analyst|Linux,Networking|Review unusual sign-ins and escalate suspicious activity. Skills: Linux, networking. Studying Splunk.
+Business Analyst|Excel|Interview finance teams and translate business needs into acceptance criteria. Excel for reconciliation.
+Cloud Engineer|Azure|Manage virtual machines and storage accounts in Microsoft Azure. Not yet using Kubernetes.
+QA Automation Engineer|Cypress|Run browser regression suites on every change with Cypress. Will learn JavaScript.
+Data Scientists|R,Statistics|Fit regression models to forecast demand and explain uncertainty. Skills: R, statistics.
+Technical Support Engineer||Help employees regain access to their accounts and resolve printer issues.
+Software Developers|C++|Maintain a desktop editor and fix software defects in C++. I have never used Java.
+Data Analyst|SQL,Excel|Summarize returns by region in SQL and Excel for weekly reviews. No experience with R.
+Generative AI Engineer|LLM|Evaluate factual errors in answers produced by large language models. Planning to learn LangChain.

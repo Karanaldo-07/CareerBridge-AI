@@ -71,3 +71,7 @@ Textless PDFs trigger a paste prompt. Multi-column order and negated mentions re
 Consider semantic matching if deferred, OCR, local occupation coverage and gap-based interview practice.
 
 Product review update, 30 December 2026. The browser screenshots now show the revised local build with synthetic inputs. Historical measurements above belong to the original buildathon exercise. See the [current audit](../PRODUCTION_READINESS_REPORT.md) for current test coverage and scope. No submission or ownership transfer was made.
+
+## Commercial demonstration update, 30 December 2026
+
+The owner commissioned Codex to implement the product expansion following the audit. Codex added 18 coaching specializations, extraction and review changes, a synthetic CPU comparison, the separate static walkthrough, presentation materials, UI, tests and release automation. The original participant's eligibility, coverage, priority and scheduling algorithms remain in use. New weights and benchmark labels are AI-authored examples. No new participant authorship, employer validation, external submission or rights transfer is claimed. Earlier stage notes describe the historical build. See PRODUCTION_READINESS_REPORT.md for current scope.

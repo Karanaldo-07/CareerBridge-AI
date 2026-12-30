@@ -10,6 +10,7 @@ from test_resume import pdf_bytes
 SUMMARY = "Develop interactive web interfaces and websites."
 TEXT = "Skills: HTML, CSS, JavaScript, Git\nExperience: 0 months\nProject: " + SUMMARY
 PAYLOAD = {
+    "expanded": True,
     "candidate": {
         "technical_skills": ["HTML", "CSS", "JavaScript", "Git"],
         "confirmed_missing_skills": ["SQL"],

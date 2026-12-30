@@ -113,3 +113,7 @@ Add completed work only. Record date, contributor, specific action, file or othe
 ## 2026-12-30 · Post-buildathon product review
 
 The owner assigned Codex the audit, fixes and verification, including narrow corrections to the participant's eligibility code and shared skill handling. Codex added alias validation, clearer explanations, draft review flags, local API and PDF controls, UI recovery, tests, browser captures and review documentation. The original decisions about eligibility precedence, role weights and the participant's planning algorithms remain in place. The original synthetic labels were unavailable and were neither changed nor recreated.
+
+## Commercial demonstration update, 30 December 2026
+
+The owner commissioned Codex to implement the product expansion following the audit. Codex added 18 coaching specializations, extraction and review changes, a synthetic CPU comparison, the separate static walkthrough, presentation materials, UI, tests and release automation. The original participant's eligibility, coverage, priority and scheduling algorithms remain in use. New weights and benchmark labels are AI-authored examples. No new participant authorship, employer validation, external submission or rights transfer is claimed. Earlier stage notes describe the historical build. See PRODUCTION_READINESS_REPORT.md for current scope.

@@ -7,7 +7,9 @@ from . import planning
 from .catalog import Decision, load_profiles
 from .eligibility import check_eligibility
 from .hybrid import default_engine
+from .paths import expanded_engine, library
 from .recommendation import explain_skill_group
+from .resume import qualification
 from .schemas import CandidateProfile, CareerProfile, Schema, Text
 from .skills import find_skills, normalize_skill
 
@@ -48,6 +50,7 @@ class Job(Schema):
 
 
 class Analysis(Schema):
+    expanded: bool = False
     candidate: CandidateProfile
     experience_text: str = Field(default="", max_length=50000)
     job: Job | None = None
@@ -120,7 +123,10 @@ def analyze(request: Analysis):
     additions = canonical(request.additions)
     if additions and candidate.technical_skills is None:
         raise ValueError("Review your skill list before simulating a change")
-    engine = default_engine()
+    if candidate.education:
+        candidate.education = [qualification(v) for v in candidate.education]
+    catalog = library() if request.expanded else profiles()
+    engine = expanded_engine() if request.expanded else default_engine()
     summary = request.experience_text
     baseline = engine.rank(candidate, experience_text=summary)
     simulated = candidate.model_copy(deep=True)
@@ -134,7 +140,7 @@ def analyze(request: Analysis):
     scenario = (
         engine.rank(simulated, experience_text=summary) if additions else baseline
     )
-    roles = {code: role.as_career() for code, role in profiles().items()}
+    roles = {code: role.as_career() for code, role in catalog.items()}
     rows = baseline["ranked"] + baseline["unranked"]
     after = {r["role_code"]: r for r in scenario["ranked"] + scenario["unranked"]}
     job = request.job
@@ -146,7 +152,7 @@ def analyze(request: Analysis):
             title="Your vacancy",
             mandatory_skills=job.mandatory,
             minimum_experience_months=job.minimum_months,
-            accepted_qualifications=job.qualifications,
+            accepted_qualifications=[qualification(v) for v in job.qualifications],
             requirement_sources={"reviewed": job.excerpt} if job.excerpt else {},
         )
     results = []
@@ -158,6 +164,11 @@ def analyze(request: Analysis):
             if row["compatibility"] is None
             else next_row["compatibility"] - row["compatibility"]
         )
+        if request.expanded and code != "job":
+            occ = catalog[code].occupation
+            row["source"] = (
+                f"{getattr(occ, 'source_title', occ.title)} · {getattr(occ, 'source_code', occ.code)}"
+            )
         results.append(
             {
                 "baseline": row,
@@ -184,6 +195,8 @@ class Plan(Schema):
 
 
 def make_plan(request: Plan):
+    if sum(t.hours for t in request.tasks) > 1040:
+        raise ValueError("Plan up to 1,040 hours at a time.")
     gaps = [planning.Gap(t.skill, t.mandatory, t.gain, t.hours) for t in request.tasks]
     goals = {t.skill: t.deliverable for t in request.tasks}
     if len(

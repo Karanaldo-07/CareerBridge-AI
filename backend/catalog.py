@@ -5,7 +5,7 @@ from typing import Literal
 from pydantic import Field, model_validator
 
 from .schemas import CareerProfile, Schema, Text
-from .skills import normalize_skill
+from .skills import ORIGINAL_SKILLS, normalize_skill
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 ROLES = {
@@ -25,7 +25,8 @@ SOURCE_ALIASES = {
 
 
 def source_skill(label: str) -> str | None:
-    return SOURCE_ALIASES.get(label) or normalize_skill(label)
+    skill = SOURCE_ALIASES.get(label) or normalize_skill(label)
+    return skill if skill in ORIGINAL_SKILLS else None
 
 
 class Occupation(Schema):

@@ -1,0 +1,18 @@
+Data Analyst|15-2051.01|clean sales data and explain trends with charts|SQL,Excel,Data Visualization,Statistics|Python~R,Tableau~Power BI
+Data Engineer|15-1243.01|build batch pipelines for warehouse tables|SQL,ETL,Python,Spark|Airflow,Kafka,Snowflake~BigQuery
+Business Intelligence Analyst|15-2051.01|publish dashboards and reporting measures|Power BI~Tableau,SQL,Data Modeling|DAX,Power Query,Excel
+Machine Learning Engineer|15-2051.00|train and deploy predictive models|Python,Machine Learning,scikit-learn~PyTorch|Docker,FastAPI,MLflow
+AI Engineer|15-1221.00|build deep learning applications for images or language|Python,Deep Learning,PyTorch~TensorFlow|NLP~OpenCV,Transformers,FastAPI
+Generative AI Engineer|15-1252.00|evaluate retrieval and language model responses|LLM,RAG,Python|Vector Databases,LangChain~LlamaIndex,Generative AI
+Full-Stack Developer|15-1254.00|connect web interfaces to database APIs|JavaScript~TypeScript,React~Angular~Vue.js,Node.js~Django~Spring Boot,SQL|Git,REST API,CSS
+Frontend Developer|15-1254.00|build accessible responsive browser interfaces|HTML,CSS,JavaScript,React~Vue.js~Angular|TypeScript,Accessibility,Git
+Backend Developer|15-1252.00|design server APIs and database services|REST API,Java~Python~Go~Node.js,SQL|Spring Boot~Express.js~FastAPI,Redis,Docker
+Python Developer|15-1251.00|write tested Python programs and services|Python,Django~Flask~FastAPI,pytest|Git,SQL,OOP
+Cloud Engineer|15-1299.08|provision cloud infrastructure and network access|AWS~Azure~GCP,IAM,Networking|Terraform,Linux,Docker
+DevOps Engineer|15-1244.00|automate builds and container deployments|CI/CD,Docker,Linux,Kubernetes|Terraform,Jenkins~GitHub Actions,Bash
+Cybersecurity Analyst|15-1212.00|triage security alerts and document incidents|SIEM,Incident Response,Networking|Splunk,Wireshark,Linux
+Technical Support Engineer|15-1232.00|resolve user access and connectivity tickets|Troubleshooting,Networking,Active Directory|ServiceNow~Jira,DNS,Windows Server
+Database Administrator|15-1242.00|test database recovery and tune slow queries|SQL,PostgreSQL~MySQL~SQL Server~Oracle Database,Backup and Recovery|Query Optimization,Linux,PL/SQL
+Business Analyst|15-1211.00|gather business requirements and map workflows|Requirements Analysis,User Stories,BPMN~UML|Excel,Jira,Agile
+QA Automation Engineer|15-1253.00|automate regression tests for browsers and APIs|Selenium~Playwright~Cypress,Java~Python~JavaScript,pytest~JUnit~TestNG|Postman,CI/CD,Git
+MLOps Engineer|15-1244.00|monitor deployed models and automate retraining|MLflow~Kubeflow,Model Monitoring,Docker,Kubernetes|Python,CI/CD,Prometheus

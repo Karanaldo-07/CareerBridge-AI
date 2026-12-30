@@ -87,3 +87,7 @@
 - Reproduced the clean 195-test baseline. Validated the two original O*NET® 31.0 CSVs and rebuilt the same catalog in memory. The Stage 5 alias conflict now fails in the candidate schema before scoring.
 - Updated the local API, document worker, profile review, eligibility explanations and browser recovery. Removed the obsolete Stage 7 and 8 pending branches while retaining the existing plan response shape.
 - The revised suite passed 222 Python tests and the expanded Chromium walkthrough. The production bundle, synthetic captures and print layout were rebuilt on Linux. See [the audit report](PRODUCTION_READINESS_REPORT.md) for limitations and commercial review. The historical participant evaluation remains unchanged.
+
+## Commercial demonstration update, 30 December 2026
+
+The owner commissioned Codex to implement the product expansion following the audit. Codex added 18 coaching specializations, extraction and review changes, a synthetic CPU comparison, the separate static walkthrough, presentation materials, UI, tests and release automation. The original participant's eligibility, coverage, priority and scheduling algorithms remain in use. New weights and benchmark labels are AI-authored examples. No new participant authorship, employer validation, external submission or rights transfer is claimed. Earlier stage notes describe the historical build. See PRODUCTION_READINESS_REPORT.md for current scope.

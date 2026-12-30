@@ -44,3 +44,6 @@ models/
 .idea/
 Thumbs.db
 Desktop.ini
+/frontend/showcase/cases.json
+/frontend/public-demo/
+*.webm
