@@ -7,7 +7,7 @@ from pathlib import Path
 from .catalog import DATA, ROLES
 from .evaluate import Case, evaluate
 from .schemas import CandidateProfile, Schema, Text
-from .skills import ALIASES
+from .skills import ALIASES, ORIGINAL_SKILLS
 
 PROFILES = json.loads((DATA / "synthetic-15.json").read_text(encoding="utf-8"))
 VERSION = hashlib.sha256(json.dumps(PROFILES, sort_keys=True).encode()).hexdigest()
@@ -45,7 +45,7 @@ def options(name, choices):
 
 
 def worksheet():
-    skills = options("expected_skills", {s: s for s in sorted(ALIASES, key=str.casefold)})
+    skills = options("expected_skills", {s: s for s in sorted(ORIGINAL_SKILLS, key=str.casefold)})
     roles = options("acceptable_roles", ROLES)
     cards = "".join(f'<section id="{p["id"]}"><h2>{p["id"]}</h2><p>{escape(p["text"])}</p>'
                     f'<h3>Skills demonstrated</h3>{skills}<h3>Acceptable roles</h3>{roles}</section>'
@@ -69,4 +69,3 @@ if __name__ == "__main__":
             raise SystemExit("Existing evaluation preserved. Archive it before publishing another run.")
         with output.open("x", encoding="utf-8") as file:
             json.dump(result, file, indent=2)
-
