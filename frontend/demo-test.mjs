@@ -16,7 +16,8 @@ try {
   for (const width of [1440, 768, 390, 320]) {
     const context = await browser.newContext({ viewport: { width, height: 900 } })
     const p = await context.newPage()
-    p.setDefaultTimeout(8000);const errors = []
+    p.setDefaultTimeout(remote ? 20000 : 8000)
+    const errors = []
     p.on('pageerror', (e) => errors.push(e.message))
     p.on('request', (r) => {
       if (r.method() !== 'GET' || !r.url().startsWith(url)) errors.push(r.method() + ' ' + r.url())

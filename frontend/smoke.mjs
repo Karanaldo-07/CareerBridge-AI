@@ -11,7 +11,7 @@ const server = spawn(
   ['-m', 'uvicorn', 'backend.api:app', '--port', '0', '--no-access-log', '--no-use-colors'],
   { cwd: '..', windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] },
 )
-const dir = '../docs/screenshots/'
+const dir = process.env.UPDATE_SCREENSHOTS === '1' ? '../docs/screenshots/' : 'coverage/screenshots/'
 mkdirSync(dir, { recursive: true })
 try {
   const url = await new Promise((resolve, reject) => {

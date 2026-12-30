@@ -158,3 +158,23 @@ def test_no_schema_and_bounded_plan():
     response = client.post("/plan", json={"tasks": tasks, "weekly_hours": 1})
     assert response.status_code == 422
     assert "camera=()" in response.headers["permissions-policy"]
+
+
+@pytest.mark.parametrize(
+    "clause", ["SQL optional.", "SQL not required.", "SQL preferred.", "SQL is a plus."]
+)
+def test_explicit_preference_cannot_become_a_gate(clause):
+    response = client.post(
+        "/analyze",
+        json={
+            "candidate": {},
+            "job": {
+                "skills": ["SQL"],
+                "mandatory": ["SQL"],
+                "text": clause,
+                "excerpt": clause,
+            },
+        },
+    )
+    assert response.status_code == 422
+    assert "cannot be mandatory" in response.text

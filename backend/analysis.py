@@ -9,7 +9,7 @@ from .eligibility import check_eligibility
 from .hybrid import default_engine
 from .paths import expanded_engine, library
 from .recommendation import explain_skill_group
-from .resume import qualification
+from .resume import hints, qualification
 from .schemas import CandidateProfile, CareerProfile, Schema, Text
 from .skills import find_skills, normalize_skill
 
@@ -43,9 +43,19 @@ class Job(Schema):
             if not self.excerpt.strip() or self.excerpt.strip() not in self.text:
                 raise ValueError("Copy the mandatory clause from this job description")
             # An excerpt proves provenance only. Its meaning still needs a human.
-            evidence = {m.canonical for m in find_skills("Skills: " + self.excerpt)}
+            tagged = "Skills: " + self.excerpt
+            mentions = find_skills(tagged)
+            evidence = {m.canonical for m in mentions}
             if not set(self.mandatory) <= evidence:
                 raise ValueError("Include every mandatory skill in the copied clause")
+            signals = hints(tagged, mentions)
+            contradicted = set(signals["preferred"] + signals["excluded"]) - set(
+                signals["required"]
+            )
+            if contradicted.intersection(self.mandatory):
+                raise ValueError(
+                    "Check the clause. Optional or excluded skills cannot be mandatory."
+                )
         return self
 
 

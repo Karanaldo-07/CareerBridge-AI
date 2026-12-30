@@ -44,6 +44,14 @@ jobs:
           npm run demo
           npm test
           node demo-test.mjs
+      - name: Smoke test the optional static container
+        run: |
+          docker build -t careerbridge-demo .
+          docker run --rm -d --name walkthrough -p 127.0.0.1:8080:8080 careerbridge-demo
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8080/ | grep 'Interactive project demo'
+          curl -fsS http://127.0.0.1:8080/notices.txt | grep -q 'Manrope' || curl -fsS http://127.0.0.1:8080/notices.txt | grep -i 'manrope'
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:8080/parse)" = '403'
+          docker stop walkthrough
       - name: Stage only the fictional examples
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
