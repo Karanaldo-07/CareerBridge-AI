@@ -47,9 +47,12 @@ jobs:
       - name: Smoke test the optional static container
         run: |
           docker build -t careerbridge-demo .
-          docker run --rm -d --name walkthrough -p 127.0.0.1:8080:8080 careerbridge-demo
-          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8080/ | grep 'Interactive project demo'
-          curl -fsS http://127.0.0.1:8080/notices.txt | grep -q 'Manrope' || curl -fsS http://127.0.0.1:8080/notices.txt | grep -i 'manrope'
+          docker run -d --name walkthrough -p 127.0.0.1:8080:8080 careerbridge-demo
+          trap 'docker logs walkthrough' ERR
+          curl --retry 8 --retry-all-errors --retry-delay 1 -fsS http://127.0.0.1:8080/ -o /tmp/demo.html
+          grep 'Interactive project demo' /tmp/demo.html
+          curl -fsS -I http://127.0.0.1:8080/ | grep -i 'x-frame-options: DENY'
+          curl -fsS http://127.0.0.1:8080/notices.txt | grep -i 'manrope'
           test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:8080/parse)" = '403'
           docker stop walkthrough
       - name: Stage only the fictional examples
@@ -71,4 +74,3 @@ jobs:
     steps:
       - id: pages
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
-
