@@ -81,3 +81,9 @@
 - P05 and P08 had no usable text features. Hybrid and skill-only each matched 12 of 13 comparable cases, text-only 9 of 13. Multiple acceptable roles were allowed. P09 was missed by all three. Timing over 15 ranking calls averaged 2.30 ms with median 1.56 ms.
 - The benchmark uses reviewed skills and synthetic narratives. Some explicit mentions were omitted from labels, and extraction included planned or negated skills. No real-world performance claim is supported.
 - Production build and browser walkthrough passed. Updated the report and dashboard with measured results. The source package uses data/synthetic-results.json when no local evaluation overrides it. Raw labels remain outside the repository.
+
+## Product audit · 2026-12-30
+
+- Reproduced the clean 195-test baseline. Validated the two original O*NET® 31.0 CSVs and rebuilt the same catalog in memory. The Stage 5 alias conflict now fails in the candidate schema before scoring.
+- Updated the local API, document worker, profile review, eligibility explanations and browser recovery. Removed the obsolete Stage 7 and 8 pending branches while retaining the existing plan response shape.
+- The revised suite passed 222 Python tests and the expanded Chromium walkthrough. The production bundle, synthetic captures and print layout were rebuilt on Linux. See [the audit report](PRODUCTION_READINESS_REPORT.md) for limitations and commercial review. The historical participant evaluation remains unchanged.

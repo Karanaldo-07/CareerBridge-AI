@@ -1,25 +1,40 @@
 # CareerBridge AI
-**Explainable Career Intelligence and Skill Gap Simulator**
 
-SVC AIML Buildathon 2026 · Problem Statement 01 · AI-Powered Education & Career Intelligence Platform
+**A local career comparison tool for students and career coaches**
 
-A student should be able to ask “Which roles match my experience, what requirements still need evidence, and what changes if I learn one skill?”
+Compare a reviewed résumé with Software Developers, Web Developers, Data Scientists and one pasted vacancy. See which skills earned points, which requirements need evidence, and how one new skill could change the result. Build a weekly practice plan from confirmed gaps.
 
-The local app takes a text PDF or pasted resume, lets the student correct extracted facts, compares roles, and previews how a skill changes compatibility. A pasted vacancy can add explicit eligibility checks.
+[Read the production readiness report](PRODUCTION_READINESS_REPORT.md) · [Review the data and credits](DATA_SOURCES.md) · [See the scoring design](REQUIREMENTS.md)
 
-Hybrid ranking combines weighted skill coverage with TF-IDF text similarity for three [occupation profiles](data/onet-31.0.json). See [participant selections](data/role_selections.json) and [data credits](DATA_SOURCES.md).
+![CareerBridge home screen with upload, paste and synthetic demo options](docs/screenshots/home.png)
 
-**Run the prepared app** with `.\start.cmd` from the project root. Open http://127.0.0.1:8000 and choose **Try a sample resume**. Clear the session after use. Stop with Ctrl+C. Keep the service on loopback.
+## Two-minute demonstration
 
-**Learning roadmap** · Confirm missing skills, choose one option per alternative group and enter study goals, effort estimates and a weekly budget. The [planner](docs/STAGES_7_8.md) prioritizes mandatory gaps and schedules practice across weeks. Open Evaluation for the [measured synthetic results](data/synthetic-results.json). The packaged snapshot appears when there is no local data/evaluation.json override. Only aggregate results are bundled.
+1. Choose **Try a sample resume**. Expand **Source evidence** and review the extracted facts. Under **Skills you confirm are missing**, add SQL.
+2. Enable **Include a job description**. Paste the following fictional vacancy.
 
-### Local setup
+   > Develop interactive web interfaces and websites. JavaScript preferred. SQL required.
 
-From the repository root in PowerShell, create the environment only if missing. Run the install command when dependencies change.
+3. Select **Detect job skills**, mark **SQL** mandatory, and copy `SQL required.` including the period into the clause field. Select **Confirm & compare**.
+4. **Your vacancy** shows 50% skill coverage and an unmet SQL requirement. In **Simulate a change**, select SQL to add **35.0 compatibility points**. The actual requirement stays unmet. Reset to restore the baseline.
+5. Select **Plan from baseline**. Enter 5 study hours, a goal such as “Join orders and customers in SQL” and 3 hours per week. Generate a plan to see 3 hours in week one and 2 in week two. Open **Evaluation** for historical synthetic metrics. Use **Clear session** before switching people.
+
+| Compare the evidence | Try a skill | Allocate study hours |
+| --- | --- | --- |
+| [![Vacancy comparison](docs/screenshots/match.png)](docs/screenshots/match.png) | [![SQL simulation](docs/screenshots/simulation.png)](docs/screenshots/simulation.png) | [![Weekly roadmap](docs/screenshots/roadmap.png)](docs/screenshots/roadmap.png) |
+
+[Mobile home](docs/screenshots/mobile.png) · [Profile review](docs/screenshots/review.png) · [Evaluation](docs/screenshots/evaluation.png). These are browser captures of synthetic data.
+
+## Local setup and deployment
+
+Use Git, Python 3.12 and Node.js 24 with npm for the audited Linux setup. The original Windows build used Python 3.10 and Node.js 22.16. Install from the checked-out repository root. Dependency installation needs internet access. The built app runs offline. No API key, environment file, database, model download or hosted service is required.
+
+### Windows PowerShell
 
 ```powershell
-python -m venv .venv
+py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pip check
 Set-Location frontend
 npm.cmd ci
 npm.cmd run build
@@ -27,7 +42,46 @@ Set-Location ..
 .\start.cmd
 ```
 
-Use Python 3.10 and Node 22.16 as tested. Rebuild the frontend after UI edits. Restart the server after Python edits. The build runs offline after installation. For a synthetic browser check with local Chrome or Edge run `node smoke.mjs` from frontend after building. This refreshes the synthetic screenshots in docs/screenshots. Review the editable docs/submission.html before using `node print-draft.mjs` there to regenerate the submission PDF.
+### Linux or macOS
+
+```bash
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements-dev.txt
+.venv/bin/python -m pip check
+(cd frontend && npm ci && npm run build)
+.venv/bin/python -m uvicorn backend.api:app --host 127.0.0.1 --port 8000 --no-access-log
+```
+
+Open [the local application](http://127.0.0.1:8000/). Stop the process with Ctrl+C. Build before starting FastAPI so it can mount the generated assets. Repeat the build after frontend changes. Restart after backend or catalog changes. If port 8000 is occupied, run the same Uvicorn command with a free port and use that port in the browser. Keep the server bound to loopback. A static host alone cannot run this app.
+
+For a partner demonstration, share the running local window with the synthetic profile. There is no managed public demo. Do not expose the service with a tunnel or public bind. The service assumes a single trusted computer. A network deployment needs separate identity, tenant isolation, resource controls, transport security and privacy review.
+
+### Verification
+
+```bash
+.venv/bin/python -m pytest -q
+(cd frontend && npm run build && npm audit)
+(cd frontend && node smoke.mjs)
+```
+
+The browser suite starts and stops its own loopback server and refreshes the seven tracked screenshots. Use a clean checkout with no private evaluation override when generating public captures. Set `CHROME_PATH` to a Chrome, Edge or Chromium executable if auto-detection fails. The optional `PYTHON_PATH` points to the virtual environment's Python executable. Set them in your shell. [.env.example](.env.example) documents these test-only options. The app doesn't load a dotenv file.
+
+For local latency measurements with the app running on port 8000, use `PYTHONPATH=. .venv/bin/python tests/local_latency.py` on Linux. To check the original buildathon report layout, run `node print-draft.mjs` in frontend. Its generated PDF is ignored.
+
+## Architecture and boundaries
+
+| Layer | Responsibility |
+| --- | --- |
+| React + TypeScript + Vite | Profile correction, selection, what-if state and roadmap UI. The session lives in the open tab. |
+| FastAPI | Serves the build and same-origin JSON APIs. GET /skills and /evaluation return vocabulary and an aggregate report. POST /parse accepts UTF-8 text or a PDF. POST /analyze and /plan take JSON. |
+| Extraction | pypdf reads text PDFs in a timed worker. A dictionary of 32 skills and aliases creates draft mentions with offsets. Check negation, future plans, education and totals yourself. No OCR. |
+| Matching | scikit-learn fits TF-IDF to three bundled O*NET® 31.0 descriptions. Reviewed skill coverage contributes 70 points and word overlap contributes 30. An unavailable component leaves the result unranked. No generative AI or vacancy search. |
+| Rules and planning | Reviewed requirements have separate met, unmet and unknown outcomes. Degrees use exact case-insensitive labels. Interpret alternatives manually. Study tasks prioritize mandatory gaps, then potential points per hour. |
+| Data | [Catalog](data/onet-31.0.json), [weighted selections](data/role_selections.json) and [historical aggregate](data/synthetic-results.json) are versioned JSON. No accounts or résumé database. |
+
+**Privacy and limits.** Only use trusted text PDFs up to 5 MiB, 10 pages and 50,000 extracted characters, or paste up to 50,000 characters. Avoid names and contact details. Review any proposed facts before comparing. The browser holds the résumé until cleared or replaced. The API processes it in memory. Do not put personal information in logs, screenshots or Git. Offline evaluation is a separate file-based workflow. Keep private labels outside version control. Scores estimate alignment and cannot establish hiring odds or final employer eligibility.
+
+CareerBridge AI originated in SVC AIML Buildathon 2026, Problem Statement 01. See the [development record](DEVELOPMENT_PROGRESS.md) and [contributions](MY_CONTRIBUTION.md). The O*NET® data license applies to the adapted data. Agree software rights and third-party redistribution terms separately before commercial transfer.
 
 ### Offline evaluation
 

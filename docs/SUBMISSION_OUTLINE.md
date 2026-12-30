@@ -69,3 +69,5 @@ Textless PDFs trigger a paste prompt. Multi-column order and negated mentions re
 ## 12. Future Enhancements
 
 Consider semantic matching if deferred, OCR, local occupation coverage and gap-based interview practice.
+
+Product review update, 30 December 2026. The browser screenshots now show the revised local build with synthetic inputs. Historical measurements above belong to the original buildathon exercise. See the [current audit](../PRODUCTION_READINESS_REPORT.md) for current test coverage and scope. No submission or ownership transfer was made.

@@ -54,14 +54,14 @@ For the previous example with 3 hours per week the expected blocks are
 
 ## Verify both in PowerShell
 
-From F:\Skill_Bridge run
+From the project root run
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest tests/test_planning.py -q -rs
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-All [13 contract tests](../tests/test_planning.py) and all 195 tests in the full suite passed with zero skips. The tests now call both functions directly. Check that allocated hours per skill sum to its estimate and every week stays within budget.
+At the original review, all [13 contract tests](../tests/test_planning.py) and all 195 tests in the full suite passed with zero skips. The tests now call both functions directly. Check that allocated hours per skill sum to its estimate and every week stays within budget.
 
 Restart the server after saving. Try the sample, confirm SQL missing, include a vacancy saying “Develop websites. SQL required.” Detect skills, mark SQL mandatory and copy “SQL required.” Compare, then open Roadmap and enter five study hours, a query as the goal and three weekly hours. Expect SQL in weeks one and two for three and two hours. The simulator should never change actual eligibility.
 
