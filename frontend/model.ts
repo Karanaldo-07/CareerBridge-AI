@@ -1,4 +1,6 @@
 export type Draft = {
+  certifications: string[]
+  requirement_hints: Record<string, string[]>
   text: string
   review_skills: string[]
   technical_skills: string[] | null
@@ -17,6 +19,7 @@ export type Group = {
   rationale: string
 }
 export type Score = {
+  source?: string
   role_code: string
   role_title: string
   mode: string
@@ -67,7 +70,9 @@ export async function api<T>(url: string, body?: unknown): Promise<T> {
         ? {}
         : {
             method: 'POST',
-            headers: { 'Content-Type': pdf ? 'application/pdf' : text ? 'text/plain' : 'application/json' },
+            headers: {
+              'Content-Type': pdf ? 'application/pdf' : text ? 'text/plain' : 'application/json',
+            },
             body: pdf || text ? body : JSON.stringify(body),
           }),
     })

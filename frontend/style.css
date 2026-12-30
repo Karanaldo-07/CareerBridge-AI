@@ -314,3 +314,46 @@ main > .panel p:last-child { border-top: 1px solid var(--line); padding-top: 16p
 @media (prefers-reduced-motion: reduce) {
   button { transition: none }
 }
+.rankings { max-height: 470px; overflow-y:auto; overscroll-behavior:contain; padding:4px 6px 6px 3px; margin:10px 0; scrollbar-color:#a19be8 #f6f6ff }
+.rankings:empty {display:none}
+.report, .compare { margin-top:18px }
+.report details { margin: 12px 0 }
+.comparison {margin-top:12px;font-size:13px;color:var(--muted)}
+.comparison b {display:block;color:var(--ink);font-size:15px}
+.comparison progress {display:block;width:100%;margin:8px 0 4px}
+.comparison progress + progress::-webkit-progress-value {background:#188376}
+.demoBar {justify-content:space-between}
+.demoBar .privacy {margin-left:auto}
+.examples {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.example {align-items:flex-start;justify-content:flex-start;flex-direction:column;text-align:left;min-width:0;gap:6px;color:var(--muted);font-weight:550}
+.example strong {color:var(--ink);font-size:21px;letter-spacing:-.6px}
+.symbol {display:grid;place-items:center;width:50px;height:50px;border-radius:15px;background:var(--tint);color:var(--accent);margin-bottom:14px}
+.example:nth-child(2) .symbol {color:#086852;background:#ddf7ef}
+.example:nth-child(3) .symbol {color:#9c4713;background:#ffecdb}
+.chips {display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.chips span {padding:5px 9px;border-radius:7px;background:#f2f4fa;font-size:13px;color:#394666;font-weight:700}
+.example b {margin-top:auto;color:var(--accent);display:flex;gap:8px;align-items:center;padding-top:12px}
+.example:hover {border-color:#8070f8;box-shadow:0 14px 38px #29246912}
+.pick {margin:30px 0 18px}
+.disclaimer {font-size:13px;margin:20px 0}
+.study {background:#f4f5ff;padding:6px 20px;margin-top:16px;border-radius:16px}
+.showcase .title {margin-bottom:22px}
+.showcase .actions {margin-bottom:15px}
+.showcase .results aside {display:block}
+.showcase .results aside p {margin:12px 0}
+.demoBar a {font-weight:700;font-size:14px}
+.showcase .group {overflow-wrap:anywhere}
+@media(max-width:760px){
+.examples {grid-template-columns:1fr;gap:14px}
+.rankings {max-height:202px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.demoBar {padding-bottom:12px}
+.demoBar .privacy {margin:0}
+.showcase .example {padding:20px}
+.example .symbol {margin-bottom:4px}
+.showcase .title h1 {font-size:27px}
+}
+@media(max-width:450px){.demoBar .privacy {display:none}.demoBar a {font-size:12px}.showcase .actions button {width:100%}}
+
+
+.showcase .results aside > details, .showcase .results aside > label {margin:16px 0}
+.demoBar a, footer a {color:#4636af}

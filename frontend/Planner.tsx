@@ -1,3 +1,4 @@
+import { Report } from './Report'
 import { useState } from 'react'
 import { api, Plan, Result, points } from './model'
 
@@ -76,8 +77,8 @@ export default function Planner({ result }: { result: Result }) {
             {tasks.map((t, i) => (
               <div key={i} className="task">
                 <b>
-                  {result.mandatory.includes(t.skill) ? 'Required' : 'Practice'} · +{points(t.gain)} potential
-                  points
+                  {result.mandatory.includes(t.skill) ? 'Required' : 'Practice'} · +{points(t.gain)}{' '}
+                  potential points
                 </b>
                 <div className="pair">
                   <label>
@@ -137,6 +138,7 @@ export default function Planner({ result }: { result: Result }) {
       {error && <p role="alert">{error}</p>}
       {plan && (
         <>
+          <Report row={{ ...result, scenario: base, delta: 0 }} plan={plan} />
           {!!plan.ordered.length && <p role="status">Priority · {plan.ordered.join(' → ')}</p>}
 
           {plan.blocks.map((b, i) => (

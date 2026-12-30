@@ -21,6 +21,8 @@ import '@fontsource-variable/manrope'
 import './style.css'
 import Bridge from './Bridge'
 import { api, demo, Draft, Result, months, list, toggle, Score, percent, points, Metrics } from './model'
+import { Report } from './Report'
+import { Compare } from './Compare'
 import Planner from './Planner'
 
 function Tags({
@@ -149,8 +151,8 @@ function Evaluation({ m }: { m: Metrics }) {
           <h2>{m.source ?? 'Offline evaluation'}</h2>
           {m.source && (
             <p>
-              Recorded benchmark on fictional examples. Ranking uses manually reviewed skills. Extraction is
-              measured separately. Results cannot establish real-world accuracy.
+              Recorded benchmark on fictional examples. Ranking uses manually reviewed skills. Extraction
+              is measured separately. Results cannot establish real-world accuracy.
             </p>
           )}
           <p>
@@ -173,8 +175,8 @@ function Evaluation({ m }: { m: Metrics }) {
       )}
       <p>
         Hybrid matching uses 70 points for confirmed skills and 30 for word overlap. Only fully comparable
-        cases count toward top choice agreement. The vocabulary covers three US occupations and can miss
-        synonyms.
+        cases count toward top choice agreement. This historical benchmark covers the original three
+        occupations. See the readiness report for the separate 21-path study.
       </p>
     </section>
   )
@@ -206,6 +208,7 @@ function App() {
   const [results, setResults] = useState<Result[]>([]),
     [selected, setSelected] = useState(''),
     [added, setAdded] = useState<string[]>([])
+  const [filter, setFilter] = useState('')
   const [error, setError] = useState(''),
     [busy, setBusy] = useState(false),
     [metrics, setMetrics] = useState<Metrics>()
@@ -282,7 +285,7 @@ function App() {
     run(async () => {
       const d = await api<Draft>('/parse', jd)
       setJob(d)
-      setTargets(d.technical_skills ?? [])
+      setTargets((d.technical_skills ?? []).filter((s) => !d.requirement_hints.excluded.includes(s)))
       setMust([])
       setMin('')
       setDegrees('')
@@ -291,9 +294,11 @@ function App() {
   }
   function analyze(extra: string[], enter = false) {
     run(async () => {
-      if (jobOpen && !jd.trim()) throw Error('Paste a job description or turn off the vacancy comparison.')
+      if (jobOpen && !jd.trim())
+        throw Error('Paste a job description or turn off the vacancy comparison.')
       if (jobOpen && !job) throw Error('Detect skills in the edited job text before comparing.')
       const rows = await api<Result[]>('/analyze', {
+        expanded: true,
         candidate: {
           technical_skills: known.length || none ? known : null,
           confirmed_missing_skills: absent,
@@ -317,6 +322,7 @@ function App() {
       setResults(rows)
       setAdded(extra)
       if (enter) {
+        setFilter('')
         setSelected(jobOpen && job ? 'job' : rows[0].baseline.role_code)
         go(2)
       }
@@ -408,7 +414,11 @@ function App() {
           ) : (
             <div className="title">
               <h1>
-                {['', 'Review your profile', 'Career matches', 'What-if simulator', 'Learning roadmap'][step]}
+                {
+                  ['', 'Review your profile', 'Career matches', 'What-if simulator', 'Learning roadmap'][
+                    step
+                  ]
+                }
               </h1>
               {sample && <span className="pill">Sample profile</span>}
             </div>
@@ -498,8 +508,12 @@ function App() {
                 <aside className="panel">
                   <h2>What you’ll discover</h2>
                   {[
-                    [ChartNoAxesColumn, 'Career fit', 'Compare three roles and a vacancy of your choice.'],
-                    [FlaskConical, 'What-if simulator', 'Try a new skill and see how your score changes.'],
+                    [ChartNoAxesColumn, 'Career fit', 'Explore 21 career paths and compare a vacancy.'],
+                    [
+                      FlaskConical,
+                      'What-if simulator',
+                      'Try a new skill and see how your score changes.',
+                    ],
                     [Map, 'Study plan', 'Choose practice tasks and a weekly budget.'],
                   ].map(([Icon, title, detail]: any) => (
                     <div className="feature" key={title}>
@@ -529,6 +543,12 @@ function App() {
                     </p>
                   ))}
                   <Evidence draft={draft} />
+                  {draft.certifications.length > 0 && (
+                    <p className="notice">
+                      Credential or exam mentions · {draft.certifications.join(', ')}. Verify completion
+                      and validity separately. No credit is inferred.
+                    </p>
+                  )}
                   {!!draft.review_skills.length && (
                     <p className="notice">
                       Review before adding · {draft.review_skills.join(', ')}. These mentions may refer to
@@ -602,10 +622,15 @@ function App() {
                   </h2>
                   <p>
                     Optional. Use only explicit requirements. Check alternatives and degree equivalence
-                    yourself. The app checks the quote against the original wording but cannot interpret it.
+                    yourself. The app checks the quote against the original wording but cannot interpret
+                    it.
                   </p>
                   <label>
-                    <input type="checkbox" checked={jobOpen} onChange={(e) => setJobOpen(e.target.checked)} />{' '}
+                    <input
+                      type="checkbox"
+                      checked={jobOpen}
+                      onChange={(e) => setJobOpen(e.target.checked)}
+                    />{' '}
                     Include a job description
                   </label>
                   {jobOpen && (
@@ -627,6 +652,18 @@ function App() {
                       {job && (
                         <>
                           <Evidence draft={job} />
+                          <p>Suggested labels only. Review the wording before confirming any rule.</p>
+                          {Object.entries(job.requirement_hints).map(
+                            ([label, names]) =>
+                              names.length > 0 && (
+                                <p key={label}>
+                                  <b>{label}</b> · {names.join(', ')}
+                                </p>
+                              ),
+                          )}
+                          {job.certifications.length > 0 && (
+                            <p>Check credentials manually · {job.certifications.join(', ')}</p>
+                          )}
                           {job.warnings.slice(1).map((w) => (
                             <p key={w}>{w}</p>
                           ))}
@@ -642,7 +679,9 @@ function App() {
                           {targets.length ? (
                             <b>Mark mandatory skills</b>
                           ) : (
-                            <p>No target skills selected. Add supported skills above or compare text only.</p>
+                            <p>
+                              No target skills selected. Add supported skills above or compare text only.
+                            </p>
                           )}
                           <Tags items={targets} selected={must} change={setMust} />
                           <label>
@@ -687,23 +726,43 @@ function App() {
               <div className="layout results">
                 <aside className="panel">
                   <h2>Baseline fit</h2>
-                  <p>Hybrid scores out of 100. Partial results are unranked.</p>
-                  {results.map(({ baseline: r }) => (
-                    <button
-                      aria-pressed={r === baseline}
-                      className={'role ' + (r === baseline ? 'chosen' : '')}
-                      key={r.role_code}
-                      onClick={() => setSelected(r.role_code)}
-                    >
-                      <b>{r.role_title}</b>
-                      <span>
-                        <ScoreLabel s={r} />
-                      </span>
-                      {r.compatibility != null && (
-                        <progress aria-label={r.role_title} max={100} value={r.compatibility} />
-                      )}
-                    </button>
-                  ))}
+                  <p>21 career paths · Partial scores are unranked.</p>
+                  <input
+                    type="search"
+                    aria-label="Filter paths"
+                    placeholder="Filter paths…"
+                    value={filter}
+                    onChange={(e) => setFilter(e.target.value)}
+                  />
+                  {!results.some(({ baseline: r }) =>
+                    r.role_title.toLowerCase().includes(filter.trim().toLowerCase()),
+                  ) && <p role="status">No matching path. Try another term.</p>}
+                  <div className="rankings">
+                    {[...results]
+                      .sort(
+                        (a, b) =>
+                          Number(b.baseline.role_code === 'job') - Number(a.baseline.role_code === 'job'),
+                      )
+                      .filter(({ baseline: r }) =>
+                        r.role_title.toLowerCase().includes(filter.trim().toLowerCase()),
+                      )
+                      .map(({ baseline: r }) => (
+                        <button
+                          aria-pressed={r === baseline}
+                          className={'role ' + (r === baseline ? 'chosen' : '')}
+                          key={r.role_code}
+                          onClick={() => setSelected(r.role_code)}
+                        >
+                          <b>{r.role_title}</b>
+                          <span>
+                            <ScoreLabel s={r} />
+                          </span>
+                          {r.compatibility != null && (
+                            <progress aria-label={r.role_title} max={100} value={r.compatibility} />
+                          )}
+                        </button>
+                      ))}
+                  </div>
                   <p>
                     Scores measure alignment. Eligibility depends on confirmed rules. Neither predicts a
                     hiring decision.
@@ -717,6 +776,12 @@ function App() {
                 ) : (
                   <section className="panel">
                     <h2>{baseline.role_title}</h2>
+                    {baseline.source && (
+                      <p>
+                        O*NET® reference · {baseline.source}. These are suggested practice targets, not
+                        employer rules.
+                      </p>
+                    )}
                     {step === 2 ? (
                       <>
                         <div className="stats">
@@ -729,17 +794,19 @@ function App() {
                             {points(baseline.text_points)} / 30 pts
                           </div>
                         </div>
+                        <Compare rows={results} current={current} />
                         <p>Shared words · {baseline.overlapping_terms.join(', ') || 'None'}</p>
                         {baseline.mode !== 'hybrid' && (
                           <p className="notice">
-                            Partial evidence. Review skills and provide relevant project text to enable full
-                            scoring.
+                            Partial evidence. Review skills and provide relevant project text to enable
+                            full scoring.
                           </p>
                         )}
                         <h3>Eligibility · {status(current.eligibility.status)}</h3>
                         {baseline.role_code === 'job' && (
                           <p>
-                            Based only on the rules you confirmed. Verify other criteria with the employer.
+                            Based only on the rules you confirmed. Verify other criteria with the
+                            employer.
                           </p>
                         )}
                         {current.eligibility.checks.map((c) => (
@@ -784,9 +851,11 @@ function App() {
                         </div>
                         {baseline.skill_coverage === null ? (
                           <p className="notice">
-                            Review your profile and confirm your skills or an empty list before simulating.
+                            Review your profile and confirm your skills or an empty list before
+                            simulating.
                           </p>
-                        ) : !added.length && !baseline.explanations.some((g) => g.status !== 'matched') ? (
+                        ) : !added.length &&
+                          !baseline.explanations.some((g) => g.status !== 'matched') ? (
                           <p>No additional target skills to simulate for this role.</p>
                         ) : (
                           <Tags
@@ -812,6 +881,10 @@ function App() {
                         </div>
                       </>
                     )}
+                    <Report
+                      key={baseline.role_code + step + added.join()}
+                      row={step === 2 ? { ...current, scenario: baseline, delta: 0 } : current}
+                    />
                     <h3>{step === 2 ? 'Skill evidence' : 'Simulated evidence'}</h3>
                     {(step === 2 ? baseline : scenario).explanations.map((g) => (
                       <div className="group" key={g.options[0]}>
@@ -823,7 +896,8 @@ function App() {
                           <p>{g.rationale}</p>
                         </div>
                         <div>
-                          <span className={'pill ' + g.status}>{g.status}</span> {g.earned_weight}/{g.weight}
+                          <span className={'pill ' + g.status}>{g.status}</span> {g.earned_weight}/
+                          {g.weight}
                         </div>
                       </div>
                     ))}
@@ -834,12 +908,16 @@ function App() {
           </fieldset>
         </div>
         <footer>
-          CareerBridge AI · Role data adapted from the{' '}
+          <a href="/notices.txt">Third-party notices</a> · CareerBridge AI · Role data adapted from the{' '}
           <a target="_blank" rel="noopener noreferrer" href="https://www.onetcenter.org/database.html">
             O*NET® 31.0 Database
           </a>{' '}
           by USDOL/ETA ·{' '}
-          <a target="_blank" rel="noopener noreferrer" href="https://creativecommons.org/licenses/by/4.0/">
+          <a
+            target="_blank"
+            rel="noopener noreferrer"
+            href="https://creativecommons.org/licenses/by/4.0/"
+          >
             CC BY 4.0
           </a>
           . Occupations filtered and skills normalized. O*NET® is a USDOL/ETA trademark. USDOL/ETA has not
