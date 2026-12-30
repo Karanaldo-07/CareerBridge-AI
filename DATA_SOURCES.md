@@ -39,3 +39,11 @@ CareerBridge AI adapts the [O*NET® 31.0 Database](https://www.onetcenter.org/da
 Codex authored 15 fictional work narratives in data/synthetic-15.json on 2026-12-15 for the requested blind benchmark. They contain no real resumes or employer records. The worksheet uses the existing canonical vocabulary and three occupation IDs. Labels must come from the participant. Record aggregate results separately from real-world evidence.
 
 Resumes and vacancy text are private session inputs. Do not republish them or scrape postings. Record a confirmed requirement's supporting excerpt in session memory only. Use participant-reviewed study estimates with their rationale. No real-world evaluation corpus has been selected. Obtain permission for real examples, remove identifiers, and keep labels independent of model outputs.
+
+## Expanded career paths
+
+The original JSON and selection counts above are frozen for historical reproducibility. The expanded library adds 18 coaching paths over the same release. Run `python -m backend.paths` with the checked source CSV present to regenerate [path-sources.json](data/path-sources.json). The importer verifies SHA-256 before extracting exact titles, identifiers and descriptions. Across both libraries there are 14 distinct source occupations and 21 paths.
+
+[paths.txt](data/paths.txt) records a specialization name, related occupation code, example exercise, primary skills (weight 2) and supporting skills (weight 1), separated by pipes. A tilde groups interchangeable study options. The goal, crosswalk, aliases and technology groups are AI-authored curriculum suggestions. They are neither publisher-defined occupations nor claims about Indian hiring frequency, required credentials or employer policy. The text index adds the editorial title and example goal to each specialized description. Several paths share an underlying occupation.
+
+The separate dev, eval and challenge TSV files contain AI-authored fictional narratives with one expected path and a canonical skill list per line. The challenge set was used during error correction. It cannot serve as an independent test. The three public scenarios in backend/showcase.py are fictional teaching examples, independent of any actual job listing. No historical human worksheet labels were imported.

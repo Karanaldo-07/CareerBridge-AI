@@ -23,4 +23,3 @@ Stop the local service or unpublish Pages if unexpected data appears. Restrict f
 Before shared personal-data use, complete a jurisdiction-specific review, document purpose, consent or other legal basis, deletion and retention controls, add authenticated access with tenant isolation and authorization tests, TLS, redacted monitoring, per-user quotas, hardened isolated file scanning and incident drills. Validate accessibility and bias separately. These are release gates, not a compliance certificate.
 
 Reference controls include [OWASP file handling](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html) and [HTTP security headers](https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html).
-
