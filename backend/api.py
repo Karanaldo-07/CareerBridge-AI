@@ -1,43 +1,88 @@
+import re
+from threading import BoundedSemaphore
+
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import ValidationError
 from starlette.concurrency import run_in_threadpool
 
 from .analysis import Analysis, Plan, analyze, make_plan
 from .catalog import DATA
 from .evaluate import evaluate
-from .resume import MAX_BYTES, MAX_CHARS, parse_pdf, parse_text
+from .metrics import Aggregate
+from .pdf_worker import read_pdf
+from .resume import MAX_BYTES, MAX_CHARS, ResumeError, parse_text
 from .skills import ALIASES
 
 app = FastAPI(title="CareerBridge AI", docs_url=None, redoc_url=None)
+_slots = BoundedSemaphore(4)
+_local = re.compile(r"(?:127\.0\.0\.1|localhost|\[::1\])(?::[0-9]{1,5})?")
+_headers = {
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "X-Frame-Options": "DENY",
+    "Cross-Origin-Resource-Policy": "same-origin",
+    "Content-Security-Policy": (
+        "default-src 'self'; object-src 'none'; base-uri 'none'; "
+        "frame-ancestors 'none'; form-action 'none'"
+    ),
+}
+
+
+def error(message, code=422):
+    return JSONResponse({"detail": message}, status_code=code)
 
 
 @app.exception_handler(RequestValidationError)
 async def invalid_fields(request, exc):
-    error = exc.errors()[0]
-    field = ".".join(str(k) for k in error["loc"][1:])
-    return JSONResponse({"detail": f"{field or 'Input'} — {error['msg']}"}, status_code=422)
+    issue = exc.errors()[0]
+    if issue["type"] in {"extra_forbidden", "json_invalid"}:
+        return error("Check the request fields and JSON format.")
+    field = ".".join(str(k) for k in issue["loc"][1:])
+    return error(f"{field or 'Input'} — {issue['msg']}")
 
 
-@app.exception_handler(ValueError)
-async def invalid_input(request, exc):
-    return JSONResponse({"detail": str(exc)}, status_code=422)
+@app.exception_handler(ResumeError)
+async def invalid_resume(request, exc):
+    return error(str(exc))
 
 
 @app.middleware("http")
 async def private_response(request: Request, call_next):
-    if request.method == "POST":
-        if request.headers.get("sec-fetch-site") == "cross-site":
-            return JSONResponse({"detail": "Use the local application."}, status_code=403)
-        size = request.headers.get("content-length", "")
-        limit = MAX_BYTES if request.url.path == "/parse" else 1024 * 1024
-        if not size.isdigit() or int(size) > limit:
-            return JSONResponse({"detail": "Input is too large or has no size."}, status_code=413)
-    response = await call_next(request)
-    response.headers["Cache-Control"] = "no-store"
-    response.headers["X-Content-Type-Options"] = "nosniff"
+    response = await local_request(request, call_next)
+    response.headers.update(_headers)
     return response
+
+
+async def local_request(request, call_next):
+    host = request.headers.get("host", "").lower()
+    origin = request.headers.get("origin")
+    if not _local.fullmatch(host):
+        return error("Use a loopback address.", 400)
+    if origin and origin != f"{request.url.scheme}://{host}":
+        return error("Use the local application.", 403)
+    if request.method != "POST":
+        return await call_next(request)
+    if request.headers.get("sec-fetch-site") in {"cross-site", "same-site"}:
+        return error("Use the local application.", 403)
+    size = request.headers.get("content-length", "")
+    limit = MAX_BYTES if request.url.path == "/parse" else 1024 * 1024
+    if not re.fullmatch("[0-9]{1,10}", size) or int(size) > limit:
+        return error("Input is too large or has no size.", 413)
+    if request.url.path in {"/analyze", "/plan"} and (
+        request.headers.get("content-type", "").split(";")[0].lower()
+        != "application/json"
+    ):
+        return error("Provide JSON.", 415)
+    if not _slots.acquire(blocking=False):
+        return error("The local service is busy. Try again shortly.", 429)
+    try:
+        return await call_next(request)
+    finally:
+        _slots.release()
 
 
 @app.post("/parse")
@@ -45,7 +90,7 @@ async def parse(request: Request):
     mime = request.headers.get("content-type", "").split(";")[0].lower()
     raw = await request.body()
     if mime == "application/pdf":
-        return await run_in_threadpool(parse_pdf, raw)
+        return await run_in_threadpool(read_pdf, raw)
     if mime == "text/plain":
         if len(raw) > MAX_CHARS * 4:
             raise HTTPException(413, "Paste at most 50,000 characters.")
@@ -64,21 +109,37 @@ def skills():
 
 @app.post("/analyze")
 def analysis(payload: Analysis):
-    return analyze(payload)
+    try:
+        return analyze(payload)
+    except ValidationError:
+        raise HTTPException(422, "Check the reviewed profile and vacancy.") from None
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from None
 
 
 @app.post("/plan")
 def plan(payload: Plan):
-    return make_plan(payload)
+    try:
+        return make_plan(payload)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from None
 
 
-@app.get("/evaluation")
+@app.get("/evaluation", response_model=Aggregate, response_model_exclude_unset=True)
 def evaluation():
-    import json
     path = DATA / "evaluation.json"
     if not path.exists():
         path = DATA / "synthetic-results.json"
-    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else evaluate([])
+    if not path.exists():
+        return evaluate([])
+    try:
+        if path.stat().st_size > 16_384:
+            raise ValueError
+        return Aggregate.model_validate_json(path.read_bytes())
+    except (OSError, ValueError):
+        raise HTTPException(
+            503, "Evaluation unavailable. Check the local aggregate report."
+        ) from None
 
 
 dist = DATA.parent / "frontend" / "dist"

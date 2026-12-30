@@ -46,7 +46,7 @@ _OPTIONS = "|".join(
 )
 _PATTERN = re.compile(r"(?<![\w+#@])(?ai:" + _OPTIONS + r")(?![\w+#@])")
 _CONTACT = re.compile(
-    r"(?:\b(?:https?://|www\.|github\.com/|linkedin\.com/)\S+|[\w.+-]+@[\w.-]+)", re.I
+    r"(?:\b(?:https?://|www\.|github\.com/|linkedin\.com/)\S+|(?<![\w.+-])[\w.+-]+@[\w.-]+)", re.IGNORECASE
 )
 
 
@@ -55,9 +55,8 @@ def normalize_skill(label: str) -> str | None:
 
 def classify_ts_context(line: str, start: int) -> str:
 
-    if start + 3 < len(line):
-        if line[start + 2] == "-" and line[start + 3].isdigit():
-            return "ignore"
+    if start + 3 < len(line) and line[start + 2] == "-" and line[start + 3].isdigit():
+        return "ignore"
 
     sentence_start = 0
     sentence_end = len(line)

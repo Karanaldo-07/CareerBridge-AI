@@ -12,11 +12,10 @@ from .recommendation import (
 )
 from .schemas import CandidateProfile
 
-
 _CONTACT = re.compile(
-    r"\S+@\S+|(?:https?://|www\.|github\.com/|linkedin\.com/)\S+"
+    r"(?<!\S)\S+@\S+|(?:https?://|www\.|github\.com/|linkedin\.com/)\S+"
     r"|\b(?:[\w-]+\.)+(?:com|org|net|io|dev|in|edu)\b\S*"
-    r"|\+?\d[\d(). -]{6,}\d", re.I
+    r"|\+?\d[\d(). -]{6,}\d", re.IGNORECASE
 )
 
 

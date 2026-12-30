@@ -9,7 +9,7 @@ from .eligibility import check_eligibility
 from .hybrid import default_engine
 from .recommendation import explain_skill_group
 from .schemas import CandidateProfile, CareerProfile, Schema, Text
-from .skills import normalize_skill
+from .skills import find_skills, normalize_skill
 
 
 def canonical(labels):
@@ -40,6 +40,10 @@ class Job(Schema):
         if self.mandatory or self.minimum_months is not None or self.qualifications:
             if not self.excerpt.strip() or self.excerpt.strip() not in self.text:
                 raise ValueError("Copy the mandatory clause from this job description")
+            # An excerpt proves provenance only. Its meaning still needs a human.
+            evidence = {m.canonical for m in find_skills("Skills: " + self.excerpt)}
+            if not set(self.mandatory) <= evidence:
+                raise ValueError("Include every mandatory skill in the copied clause")
         return self
 
 
@@ -56,30 +60,63 @@ def profiles():
 
 
 def job_result(candidate, job, similarity, terms):
-    known, absent = set(candidate.technical_skills or []), set(candidate.confirmed_missing_skills or [])
+    known, absent = (
+        set(candidate.technical_skills or []),
+        set(candidate.confirmed_missing_skills or []),
+    )
     explanations = [
-        explain_skill_group(known, absent, Decision(
-            skill=name, weight=1, rationale="Reviewed vacancy skill. All job skills share equal weight."
-        )) for name in job.skills
+        explain_skill_group(
+            known,
+            absent,
+            Decision(
+                skill=name,
+                weight=1,
+                rationale="Reviewed vacancy skill. All job skills share equal weight.",
+            ),
+        )
+        for name in job.skills
     ]
-    matched = None if candidate.technical_skills is None else sum(e["earned_weight"] for e in explanations)
-    coverage = matched / len(explanations) if matched is not None and explanations else None
+    matched = (
+        None
+        if candidate.technical_skills is None
+        else sum(e["earned_weight"] for e in explanations)
+    )
+    coverage = (
+        matched / len(explanations) if matched is not None and explanations else None
+    )
     full = coverage is not None and similarity is not None
-    mode = ("hybrid" if full else "skills_only" if coverage is not None
-            else "text_only" if similarity is not None else "unavailable")
-    return dict(role_code="job", role_title="Your vacancy", mode=mode,
-                total_weight=len(job.skills), matched_weight=matched, explanations=explanations,
-                skill_coverage=coverage, text_similarity=similarity, overlapping_terms=terms,
-                skill_points=70 * coverage if full else None,
-                text_points=30 * similarity if full else None,
-                compatibility=70 * coverage + 30 * similarity if full else None)
+    mode = (
+        "hybrid"
+        if full
+        else "skills_only"
+        if coverage is not None
+        else "text_only"
+        if similarity is not None
+        else "unavailable"
+    )
+    return {
+        "role_code": "job",
+        "role_title": "Your vacancy",
+        "mode": mode,
+        "total_weight": len(job.skills),
+        "matched_weight": matched,
+        "explanations": explanations,
+        "skill_coverage": coverage,
+        "text_similarity": similarity,
+        "overlapping_terms": terms,
+        "skill_points": 70 * coverage if full else None,
+        "text_points": 30 * similarity if full else None,
+        "compatibility": 70 * coverage + 30 * similarity if full else None,
+    }
 
 
 def analyze(request: Analysis):
     candidate = request.candidate.model_copy(deep=True)
     if candidate.technical_skills is not None:
         candidate.technical_skills = canonical(candidate.technical_skills)
-    candidate.confirmed_missing_skills = canonical(candidate.confirmed_missing_skills or [])
+    candidate.confirmed_missing_skills = canonical(
+        candidate.confirmed_missing_skills or []
+    )
     additions = canonical(request.additions)
     if additions and candidate.technical_skills is None:
         raise ValueError("Review your skill list before simulating a change")
@@ -88,9 +125,15 @@ def analyze(request: Analysis):
     baseline = engine.rank(candidate, experience_text=summary)
     simulated = candidate.model_copy(deep=True)
     if additions:
-        simulated.technical_skills = sorted(set(candidate.technical_skills).union(additions))
-        simulated.confirmed_missing_skills = sorted(set(candidate.confirmed_missing_skills) - set(additions))
-    scenario = engine.rank(simulated, experience_text=summary) if additions else baseline
+        simulated.technical_skills = sorted(
+            set(candidate.technical_skills).union(additions)
+        )
+        simulated.confirmed_missing_skills = sorted(
+            set(candidate.confirmed_missing_skills) - set(additions)
+        )
+    scenario = (
+        engine.rank(simulated, experience_text=summary) if additions else baseline
+    )
     roles = {code: role.as_career() for code, role in profiles().items()}
     rows = baseline["ranked"] + baseline["unranked"]
     after = {r["role_code"]: r for r in scenario["ranked"] + scenario["unranked"]}
@@ -100,29 +143,39 @@ def analyze(request: Analysis):
         rows.append(job_result(candidate, job, *overlap))
         after["job"] = job_result(simulated, job, *overlap)
         roles["job"] = CareerProfile(
-            title="Your vacancy", mandatory_skills=job.mandatory,
-            minimum_experience_months=job.minimum_months, accepted_qualifications=job.qualifications,
+            title="Your vacancy",
+            mandatory_skills=job.mandatory,
+            minimum_experience_months=job.minimum_months,
+            accepted_qualifications=job.qualifications,
             requirement_sources={"reviewed": job.excerpt} if job.excerpt else {},
         )
     results = []
     for row in rows:
         code = row["role_code"]
         next_row = after[code]
-        delta = None if row["compatibility"] is None else next_row["compatibility"] - row["compatibility"]
-        results.append(dict(
-            baseline=row, scenario=next_row, delta=delta,
-            eligibility=check_eligibility(candidate, roles[code]),
-            mandatory=roles[code].mandatory_skills,
-        ))
+        delta = (
+            None
+            if row["compatibility"] is None
+            else next_row["compatibility"] - row["compatibility"]
+        )
+        results.append(
+            {
+                "baseline": row,
+                "scenario": next_row,
+                "delta": delta,
+                "eligibility": check_eligibility(candidate, roles[code]),
+                "mandatory": roles[code].mandatory_skills,
+            }
+        )
     return results
 
 
 class StudyTask(Schema):
-    skill: Text
+    skill: Text = Field(max_length=80)
     mandatory: bool
     gain: float = Field(ge=0, le=100, allow_inf_nan=False)
     hours: int = Field(ge=1, le=1000)
-    deliverable: Text
+    deliverable: Text = Field(max_length=400)
 
 
 class Plan(Schema):
@@ -133,15 +186,14 @@ class Plan(Schema):
 def make_plan(request: Plan):
     gaps = [planning.Gap(t.skill, t.mandatory, t.gain, t.hours) for t in request.tasks]
     goals = {t.skill: t.deliverable for t in request.tasks}
-    if len(goals) != len(gaps):
+    if len(
+        {(normalize_skill(t.skill) or t.skill).casefold() for t in request.tasks}
+    ) != len(gaps):
         raise ValueError("Choose one study task per skill")
-    try:
-        ordered = planning.order_gaps(gaps)
-    except NotImplementedError:
-        return {"pending": "Stage 7", "ordered": [], "blocks": []}
-    try:
-        blocks = planning.schedule_weeks(ordered, request.weekly_hours)
-    except NotImplementedError:
-        return {"pending": "Stage 8", "ordered": [g.skill for g in ordered], "blocks": []}
-    return {"pending": None, "ordered": [g.skill for g in ordered],
-            "blocks": [dict(asdict(b), deliverable=goals[b.skill]) for b in blocks]}
+    ordered = planning.order_gaps(gaps)
+    blocks = planning.schedule_weeks(ordered, request.weekly_hours)
+    return {
+        "pending": None,
+        "ordered": [g.skill for g in ordered],
+        "blocks": [dict(asdict(b), deliverable=goals[b.skill]) for b in blocks],
+    }

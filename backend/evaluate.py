@@ -31,8 +31,14 @@ def evaluate(cases: list[Case]):
     for case in cases:
         expected = set(case.expected_skills)
         acceptable = set(case.acceptable_roles)
-        if not expected <= ALIASES.keys() or not acceptable or not acceptable <= ROLES.keys():
-            raise ValueError("Use canonical skills and at least one valid occupation code")
+        if (
+            not expected <= ALIASES.keys()
+            or not acceptable
+            or not acceptable <= ROLES.keys()
+        ):
+            raise ValueError(
+                "Use canonical skills and at least one valid occupation code"
+            )
         found = set(parse_text(case.text).technical_skills or [])
         correct += len(found & expected)
         predicted += len(found)
@@ -47,17 +53,29 @@ def evaluate(cases: list[Case]):
             first = min(result["ranked"], key=lambda r: (-r[key], r["role_code"]))
             stats[key]["count"] += 1
             stats[key]["hits"] += int(first["role_code"] in acceptable)
-    return dict(samples=len(cases), top1=stats, correct=correct, predicted=predicted, gold=gold,
-                precision=correct / predicted if predicted else None,
-                recall=correct / gold if gold else None,
-                f1=2 * correct / (predicted + gold) if predicted + gold else None,
-                median_ms=median(latencies) if latencies else None,
-                mean_ms=mean(latencies) if latencies else None,
-                cpu=platform.processor() or platform.machine(),
-                version=f"Python {platform.python_version()} · scikit-learn {sklearn.__version__} · O*NET 31.0 · 70/30")
+    return {
+        "samples": len(cases),
+        "top1": stats,
+        "correct": correct,
+        "predicted": predicted,
+        "gold": gold,
+        "precision": correct / predicted if predicted else None,
+        "recall": correct / gold if gold else None,
+        "f1": 2 * correct / (predicted + gold) if predicted + gold else None,
+        "median_ms": median(latencies) if latencies else None,
+        "mean_ms": mean(latencies) if latencies else None,
+        "cpu": platform.processor() or platform.machine(),
+        "version": f"Python {platform.python_version()} · scikit-learn {sklearn.__version__} · O*NET 31.0 · 70/30",
+    }
 
 
 if __name__ == "__main__":
     rows = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8-sig"))
     metrics = evaluate([Case.model_validate(row) for row in rows])
-    (DATA / "evaluation.json").write_text(json.dumps(metrics, indent=2), encoding="utf-8")
+    try:
+        with (DATA / "evaluation.json").open("x", encoding="utf-8") as output:
+            json.dump(metrics, output, indent=2)
+    except FileExistsError:
+        raise SystemExit(
+            "Existing evaluation preserved. Archive it before another run."
+        ) from None

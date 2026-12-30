@@ -1,7 +1,14 @@
 import pytest
 from pydantic import ValidationError
 
-from backend.catalog import DATA, Catalog, Decision, RoleProfile, load_profiles, source_skill
+from backend.catalog import (
+    DATA,
+    Catalog,
+    Decision,
+    RoleProfile,
+    load_profiles,
+    source_skill,
+)
 from backend.eligibility import check_eligibility
 from backend.schemas import CandidateProfile
 

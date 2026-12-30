@@ -23,6 +23,13 @@ class Project(Schema):
     skills: list[Text] | None = None
 
 
+def skill_key(label: str) -> str:
+    # SkillMention uses Schema, so defer the import until validation.
+    from .skills import normalize_skill
+
+    return (normalize_skill(label) or label).casefold()
+
+
 class CandidateProfile(Schema):
     education: list[Text] | None = None
     graduation_year: int | None = Field(default=None, ge=1000, le=9999)
@@ -37,8 +44,8 @@ class CandidateProfile(Schema):
 
     @model_validator(mode="after")
     def consistent_skills(self):
-        known = {s.casefold() for s in self.technical_skills or []}
-        if any(s.casefold() in known for s in self.confirmed_missing_skills or []):
+        known = {skill_key(s) for s in self.technical_skills or []}
+        if any(skill_key(s) in known for s in self.confirmed_missing_skills or []):
             raise ValueError("A skill cannot be both present and confirmed missing")
         return self
 
@@ -54,8 +61,8 @@ class CareerProfile(Schema):
 
     @model_validator(mode="after")
     def distinct_skill_groups(self):
-        required = {s.casefold() for s in self.mandatory_skills}
-        if any(s.casefold() in required for s in self.optional_skills):
+        required = {skill_key(s) for s in self.mandatory_skills}
+        if any(skill_key(s) in required for s in self.optional_skills):
             raise ValueError("A mandatory skill cannot also be optional")
         return self
 

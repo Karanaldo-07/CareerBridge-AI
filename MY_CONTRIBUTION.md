@@ -109,3 +109,7 @@ The participant supplied the CareerBridge AI brief, selected focus areas, constr
 ## Recording future work
 
 Add completed work only. Record date, contributor, specific action, file or other evidence, AI assistance and verification outcome. For shared work, distinguish each person's contribution. Proposed assignments are in REQUIREMENTS.md.
+
+## 2026-12-30 · Post-buildathon product review
+
+The owner assigned Codex the audit, fixes and verification, including narrow corrections to the participant's eligibility code and shared skill handling. Codex added alias validation, clearer explanations, draft review flags, local API and PDF controls, UI recovery, tests, browser captures and review documentation. The original decisions about eligibility precedence, role weights and the participant's planning algorithms remain in place. The original synthetic labels were unavailable and were neither changed nor recreated.

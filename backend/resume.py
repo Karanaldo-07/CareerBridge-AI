@@ -20,6 +20,7 @@ class ResumeDraft(Schema):
     text: str
     technical_skills: list[str] | None
     mentions: list[SkillMention]
+    review_skills: list[str]
     education: list[str] | None
     experience_months: int | None
     graduation_year: int | None
@@ -27,7 +28,31 @@ class ResumeDraft(Schema):
     warnings: list[str]
 
 
+_REVIEW = re.compile(
+    r"\b(?:no|not|never|haven['’]t|hasn['’]t|didn['’]t|don['’]t|can['’]t|without|lack|lacking|studying|learning to use|currently learning|"
+    r"plan(?:ning)? to|intend to|want to|will|would like to|hope to|aspiring|beginning to learn)\b",
+    re.IGNORECASE,
+)
+
+
+def review_skills(text, mentions):
+    """Keep every mention for review. Hold back uncertain suggestions in the UI."""
+    uncertain = {}
+    for m in mentions:
+        before = text[max(0, m.start - 100) : m.start]
+        clause = re.split(r"[\n;!?]|\.\s+", before)[-1]
+        after = text[m.end : m.end + 50]
+        if _REVIEW.search(clause) or re.match(
+            r"\s*(?:[-:–]\s*)?(?:not yet|planned|no experience|is on my learning list|is unfamiliar)\b",
+            after,
+            re.IGNORECASE,
+        ):
+            uncertain[m.canonical] = None
+    return list(uncertain)
+
+
 _DEGREES = {
+    "B.E.": r"b\.e|bachelor of engineering",
     "B.Tech": r"b\.?\s*tech|bachelor of technology",
     "M.Tech": r"m\.?\s*tech|master of technology",
     "B.Sc": r"b\.?\s*sc|bachelor of science",
@@ -40,9 +65,12 @@ _DEGREES = {
 _EXPERIENCE = re.compile(
     r"(?:total\s+)?(?:work\s+|professional\s+)?experience\s*[:\-]\s*"
     r"(?:(?P<years>\d{1,2})\s*(?:years?|yrs?)\b\s*)?"
-    r"(?:(?P<months>\d{1,3})\s*(?:months?|mos?))?\.?", re.I
+    r"(?:(?P<months>\d{1,3})\s*(?:months?|mos?))?\.?",
+    re.IGNORECASE,
 )
-_YEAR = re.compile(r"(?:graduation year|year of graduation)\s*[:\-]\s*((?:19|20)\d{2})", re.I)
+_YEAR = re.compile(
+    r"(?:graduation year|year of graduation)\s*[:\-]\s*((?:19|20)\d{2})", re.IGNORECASE
+)
 
 
 def parse_text(text: str) -> ResumeDraft:
@@ -51,18 +79,20 @@ def parse_text(text: str) -> ResumeDraft:
     if len(text) > MAX_CHARS:
         raise ResumeError(f"Resume exceeds {MAX_CHARS} characters.")
 
-    warnings = ["Review all suggestions. Mentions may be negated or describe ongoing study."]
+    warnings = [
+        "Review all suggestions. Mentions may be negated or describe ongoing study."
+    ]
 
     mentions = find_skills(text, warnings=warnings)
     labels = list(dict.fromkeys(m.canonical for m in mentions))
     evidence = {"education": [], "experience_months": [], "graduation_year": []}
     degrees = []
     totals, years = set(), set()
-    
+
     for raw in text.splitlines():
         line = raw.strip()
         for label, pattern in _DEGREES.items():
-            if re.search(r"\b(?:" + pattern + r")\b", line, re.I):
+            if re.search(r"\b(?:" + pattern + r")\b", line, re.IGNORECASE):
                 if label not in degrees:
                     degrees.append(label)
                 if not evidence["education"] or evidence["education"][-1] != line:
@@ -78,10 +108,17 @@ def parse_text(text: str) -> ResumeDraft:
             evidence["graduation_year"].append(line)
 
     if len(totals) > 1 or len(years) > 1:
-        warnings.append("Conflicting totals or years were left unknown. Review the evidence.")
+        warnings.append(
+            "Conflicting totals or years were left unknown. Review the evidence."
+        )
     return ResumeDraft(
-        text=text, technical_skills=labels or None, mentions=mentions,
-        education=degrees or None, evidence=evidence, warnings=warnings,
+        text=text,
+        technical_skills=labels or None,
+        mentions=mentions,
+        review_skills=review_skills(text, mentions),
+        education=degrees or None,
+        evidence=evidence,
+        warnings=warnings,
         experience_months=next(iter(totals)) if len(totals) == 1 else None,
         graduation_year=next(iter(years)) if len(years) == 1 else None,
     )
@@ -115,7 +152,9 @@ def parse_pdf(data: bytes) -> ResumeDraft:
 
     draft = parse_text("\n\f\n".join(pages))
     if blank:
-        draft.warnings.append("No text on page(s) " + ", ".join(blank) + ". Check for scans.")
+        draft.warnings.append(
+            "No text on page(s) " + ", ".join(blank) + ". Check for scans."
+        )
     return draft
 
 
@@ -124,7 +163,9 @@ if __name__ == "__main__":
     import sys
     from pathlib import Path
 
-    parser = argparse.ArgumentParser(description="Preview a local resume draft or paste text via stdin.")
+    parser = argparse.ArgumentParser(
+        description="Preview a local resume draft or paste text via stdin."
+    )
     parser.add_argument("--pdf", type=Path)
     args = parser.parse_args()
     try:

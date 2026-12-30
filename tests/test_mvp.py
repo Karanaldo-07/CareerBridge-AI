@@ -3,8 +3,8 @@ import asyncio
 import httpx
 import pytest
 
-from backend.api import app
 from backend.analysis import Analysis, analyze
+from backend.api import app
 from backend.evaluate import Case, evaluate
 
 TEXT = "Develop interactive web interfaces and websites."
@@ -68,14 +68,14 @@ def test_review_required(payload):
 
 
 def test_roadmap_contract():
-    task = dict(skill="SQL", gain=35, mandatory=True, hours=3, deliverable="Join two tables")
-    data = dict(tasks=[task], weekly_hours=2)
+    task = {"skill": "SQL", "gain": 35, "mandatory": True, "hours": 3, "deliverable": "Join two tables"}
+    data = {"tasks": [task], "weekly_hours": 2}
     result = request("/plan", json=data).json()
     assert result["pending"] is None
     assert result["ordered"] == ["SQL"]
     assert result["blocks"] == [
-        dict(week=1, skill="SQL", hours=2, deliverable=task["deliverable"]),
-        dict(week=2, skill="SQL", hours=1, deliverable=task["deliverable"]),
+        {"week": 1, "skill": "SQL", "hours": 2, "deliverable": task["deliverable"]},
+        {"week": 2, "skill": "SQL", "hours": 1, "deliverable": task["deliverable"]},
     ]
     assert request("/plan", json=dict(data, weekly_hours=0)).status_code == 422
     assert request("/plan", json=dict(data, tasks=[task, task])).status_code == 422

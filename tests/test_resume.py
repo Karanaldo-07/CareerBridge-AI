@@ -4,7 +4,14 @@ import pytest
 from pypdf import PdfWriter
 from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 
-from backend.resume import MAX_BYTES, MAX_CHARS, MAX_PAGES, ResumeError, parse_pdf, parse_text
+from backend.resume import (
+    MAX_BYTES,
+    MAX_CHARS,
+    MAX_PAGES,
+    ResumeError,
+    parse_pdf,
+    parse_text,
+)
 from backend.skills import find_skills, normalize_skill
 
 

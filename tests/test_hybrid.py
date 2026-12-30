@@ -99,9 +99,8 @@ def test_empty_vocabulary_falls_back_to_skills():
 
 
 def test_alias_conflicts_need_review():
-    candidate = CandidateProfile(technical_skills=["JS"], confirmed_missing_skills=["JavaScript"])
-    with pytest.raises(ValueError, match="conflicting"):
-        default_engine().rank(candidate, experience_text="websites")
+    with pytest.raises(ValueError, match="both present and confirmed missing"):
+        CandidateProfile(technical_skills=["JS"], confirmed_missing_skills=["JavaScript"])
 
 
 def test_duplicate_role_codes_rejected():

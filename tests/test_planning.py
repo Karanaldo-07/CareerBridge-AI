@@ -2,7 +2,6 @@ import pytest
 
 from backend.planning import Block, Gap, order_gaps, schedule_weeks
 
-
 a = Gap("Git", False, 6, 3)
 b = Gap("SQL", True, 1, 4)
 c = Gap("Docker", False, 4, 2)
