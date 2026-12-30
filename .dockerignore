@@ -1,0 +1,12 @@
+**
+!Dockerfile
+!demo.conf
+!frontend/
+frontend/*
+!frontend/public-demo/
+!frontend/public-demo/index.html
+!frontend/public-demo/notices.txt
+!frontend/public-demo/assets/
+!frontend/public-demo/assets/*.js
+!frontend/public-demo/assets/*.css
+!frontend/public-demo/assets/*.woff2
